@@ -1,0 +1,15 @@
+# Compiled Java files
+*.class
+
+# Jar files
+lib/*.jar
+
+# Common build folders
+bin/
+out/
+target/
+
+# IDE files
+.idea/
+.vscode/
+*.iml

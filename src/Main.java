@@ -6,7 +6,7 @@ import java.io.IOException;
 
 class Main extends GameClass {
     /**
-     * Calls game loop from Gane class
+     * Calls game loop from Game class
      * @param args an array of command-line arguments passed to the application
      * @throws IOException
      */
