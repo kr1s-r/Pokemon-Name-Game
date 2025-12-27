@@ -23,6 +23,7 @@ public class GameClass {
     private static String TYPE_URL = "https://pokeapi.co/api/v2/pokemon-form/";
     private static String POKEMON_URL = "https://pokeapi.co/api/v2/";
     private static int score = 0;
+    private static final int guessesToShowHint = 3;
     private static final int guessLimit = 5;
 
     // Initialize Linked list
@@ -36,14 +37,18 @@ public class GameClass {
       String pokedexDirectory = "pokedex/2/";
       String data = fetchData(POKEMON_URL, pokedexDirectory);
       parse(data);
-
-      // generate random pokemon
-      // customize pokemon string to block certain character
-      String randomPokemon = randomPokemon();
-      String randomPokemonHint = randomPokemonHint(randomPokemon);
-      String pokemonGuess = "";
       
-      gameLoop(randomPokemon, randomPokemonHint, pokemonGuess);
+      boolean gameIsRunning = true;
+      while (gameIsRunning) {
+        // generate random pokemon
+        // customize pokemon string to block certain character
+        String randomPokemon = randomPokemon();
+        String randomPokemonHint = randomPokemonHint(randomPokemon);
+        String pokemonGuess = "";
+        
+        // generate a new pokemon if user is correct, else exit loop
+        gameIsRunning = gameLoop(randomPokemon, randomPokemonHint, pokemonGuess);
+      }
     }
 
     /**
@@ -53,12 +58,12 @@ public class GameClass {
      * @param randomPokemon retrives a random pokemon from the linked list
      * @param randomPokemonHint this is the pokemon var with characters blocked out for the user to guess
      * @param pokemonGuess this is the guess that the user makes (empty string until user guesses)
+     * @return returns the status of the game (true if keep playing, false we lost the game)
      */
-    public static void gameLoop(String randomPokemon, String randomPokemonHint, String pokemonGuess) {
-      boolean run = true;
+    public static boolean gameLoop(String randomPokemon, String randomPokemonHint, String pokemonGuess) {
       int guessCounter = 0;
       
-      while (run) {
+      while (guessCounter < guessLimit) {
         writeOutput(randomPokemonHint);
         pokemonGuess = input.nextLine();
         
@@ -66,34 +71,24 @@ public class GameClass {
         // increment score
         if (pokemonGuess.equalsIgnoreCase(randomPokemon)) {
           System.out.println("Correct\n");
-          run = false;
           score = generateScore(score);
-          break;
+          return true;
         }
 
         // else is incorrect
         System.out.println("Incorrect\n");
+        guessCounter++;
 
-        // give a certain amount guesses
-        if (guessCounter < guessLimit) {
-          guessCounter++;
-        } 
-        
-        // if passed a certain amount of guesses display a hint
-        else {
+        if (guessCounter >= guessesToShowHint && guessCounter < guessLimit) {
           String pokemonType = getPokemonType(randomPokemon);
           System.out.println("Hint: This is a " + pokemonType + " type pokemon");
         }
       }
 
-      // after the round ends generate a new pokemon
-      if (!run) {
-        String newRandomPokemon = randomPokemon();
-        String newRandomPokemonHint = randomPokemonHint(newRandomPokemon);
-        String newPokemonGuess = "";
-
-        gameLoop(newRandomPokemon, newRandomPokemonHint, newPokemonGuess);
-      }
+      // lost the game
+      System.out.println("You lost the game. Thanks for playing!");
+      System.out.println("The pokemon was " + randomPokemon);
+      return false;
     }
 
     /**
@@ -234,7 +229,7 @@ public class GameClass {
      * @return returns the JSON data from website as a string
      */
     public static String fetchData(String urlPrefix, String urlDirectory) {
-        HttpURLConnection connection;
+        HttpURLConnection connection = null;
         BufferedReader reader;
         String line;
         StringBuffer responseContent = new StringBuffer();
@@ -275,6 +270,11 @@ public class GameClass {
         // catch any exception
         catch (Exception e) {
           e.printStackTrace();
+        }
+
+        // close connection
+        finally {
+          if (connection != null) connection.disconnect();
         }
         
         // return value as string
