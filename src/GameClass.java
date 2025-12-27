@@ -7,6 +7,8 @@ import java.net.HttpURLConnection;
 import java.net.URI;
 import java.net.URL;
 import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.InputStreamReader;
 import java.util.Scanner;
 import java.util.Random;
@@ -37,6 +39,11 @@ public class GameClass {
       String pokedexDirectory = "pokedex/2/";
       String data = fetchData(POKEMON_URL, pokedexDirectory);
       parse(data);
+
+      /* If API is not working, you can use the poke.txt file instead
+        - just comment out the 3 lines above and uncomment the line below 
+      */
+      // get();
       
       boolean gameIsRunning = true;
       while (gameIsRunning) {
@@ -315,6 +322,32 @@ public class GameClass {
           // add all the data to the linked list
           pokedex.add(new Pokemon(id, name, type));
         }
+    }
+
+    /**
+     * This method reads the text file and adds data to linked list
+     * @throws a file not found exception
+     */
+    public static void get() {
+      File file = new File("poke.txt");
+
+      try (Scanner text = new Scanner(file)) {
+        while (text.hasNextLine()) {
+          String line = text.nextLine();
+          String[] lines = line.split("\\s+");
+          int id = Integer.parseInt(lines[0]);
+          String name = lines[1];
+          String type = lines[2];
+          
+          pokedex.add(new Pokemon(id, name, type));
+        }
+      }
+
+      catch (FileNotFoundException e) {
+        System.out.println("File not found:");
+        e.printStackTrace();
+      }
+
     }
 
     public static Pokedex getPokedex() {
